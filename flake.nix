@@ -82,8 +82,14 @@
             ];
 
             # Gems next to the checkout, as on CI, so they are built against
-            # this Ruby and never mix with another project's.
-            BUNDLE_PATH = "vendor/bundle";
+            # this Ruby and never mix with another project's. Native
+            # extensions link to this exact Ruby's libruby in the store, which
+            # a Ruby or nixpkgs bump replaces (and GC then deletes), while
+            # Bundler's own ruby/3.4.0 directory stays the same. Keying the
+            # path on the store path makes such a bump install afresh instead
+            # of loading extensions whose libruby is gone. Old directories are
+            # safe to delete.
+            BUNDLE_PATH = "vendor/bundle/${baseNameOf (toString ruby)}";
             PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
             PLAYWRIGHT_CHROMIUM_EXECUTABLE = "${pkgs.chromium}/bin/chromium";
           };
